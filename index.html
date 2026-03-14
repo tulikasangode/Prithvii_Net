@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PrithviNet – Environmental Monitoring</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+  <!-- VIDEO BACKGROUND -->
+  <video id="bgVideo" autoplay muted loop playsinline>
+    <source src="bgvid.mp4" type="video/mp4">
+  </video>
+  <div class="video-overlay"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-left">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="20" cy="20" r="18" stroke="#4ade80" stroke-width="1.5"/>
+            <path d="M8 20 Q14 10 20 20 Q26 30 32 20" stroke="#4ade80" stroke-width="1.5" fill="none"/>
+            <path d="M8 20 Q14 14 20 14 Q26 14 32 20" stroke="#86efac" stroke-width="1" fill="none"/>
+            <circle cx="20" cy="20" r="3" fill="#4ade80"/>
+          </svg>
+        </div>
+        <span class="logo-text">PrithviNet</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#home" class="nav-link active">Home</a></li>
+        <li><a href="#about" class="nav-link">About</a></li>
+        <li><a href="#faqs" class="nav-link">FAQs</a></li>
+        <li><a href="#contact" class="nav-link">Contact</a></li>
+      </ul>
+      <div class="lang-size">
+        <select class="lang-sel"><option>EN</option><option>HI</option></select>
+        <button class="font-btn" onclick="changeFontSize(1)">A+</button>
+        <button class="font-btn" onclick="changeFontSize(-1)">A−</button>
+      </div>
+      <div class="login-wrapper">
+        <button class="login-btn" id="loginBtn" onclick="toggleLoginMenu()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Log In
+        </button>
+        <div class="login-dropdown" id="loginDropdown">
+          <div class="dropdown-title">Select Role</div>
+          <button class="role-btn" onclick="openLoginModal('Super Admin')">
+            <span class="role-icon">🛡️</span> Super Admin
+          </button>
+          <button class="role-btn" onclick="openLoginModal('Regional Office')">
+            <span class="role-icon">🏛️</span> Regional Office
+          </button>
+          <button class="role-btn" onclick="openLoginModal('Monitoring Team')">
+            <span class="role-icon">📡</span> Monitoring Team
+          </button>
+          <button class="role-btn" onclick="openLoginModal('Industry User')">
+            <span class="role-icon">🏭</span> Industry User
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- LOGIN MODAL -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeLoginModal()"></div>
+  <div class="login-modal" id="loginModal">
+    <button class="modal-close" onclick="closeLoginModal()">✕</button>
+    <div class="modal-logo">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+        <circle cx="20" cy="20" r="18" stroke="#4ade80" stroke-width="1.5"/>
+        <path d="M8 20 Q14 10 20 20 Q26 30 32 20" stroke="#4ade80" stroke-width="1.5" fill="none"/>
+        <circle cx="20" cy="20" r="3" fill="#4ade80"/>
+      </svg>
+    </div>
+    <h2 class="modal-title">LOGIN</h2>
+    <p class="modal-role" id="modalRole">Super Admin</p>
+    <div class="modal-input-group">
+      <label>Work ID</label>
+      <input type="text" placeholder="Enter your Work ID" class="modal-input"/>
+    </div>
+    <div class="modal-input-group">
+      <label>Password</label>
+      <input type="password" placeholder="Enter your Password" class="modal-input"/>
+    </div>
+    <button class="modal-submit" id="modalSubmit">Login</button>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <div class="hero-badge fade-in-up delay-1">🌿 Real-time Environmental Intelligence</div>
+      <h1 class="hero-title fade-in-up delay-2">
+        Monitor. Predict.<br/><span class="hero-accent">Protect.</span>
+      </h1>
+      <p class="hero-sub fade-in-up delay-3">
+        India's smart environmental monitoring platform for air, water & noise pollution — powered by AI-driven compliance and real-time data.
+      </p>
+      <div class="hero-btns fade-in-up delay-4">
+        <a href="#dashboard" class="btn-primary">Explore Dashboard</a>
+        <a href="#about" class="btn-outline">Learn More</a>
+      </div>
+    </div>
+    <div class="hero-scroll-hint">
+      <span>Scroll Down</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- DASHBOARD SECTION -->
+  <section class="dashboard-section" id="dashboard">
+    <div class="section-header reveal">
+      <h2 class="section-title">Live Environmental Dashboard</h2>
+      <p class="section-sub">Real-time monitoring across all regions</p>
+    </div>
+
+    <!-- LOCATION SELECTOR CARD -->
+    <div class="location-selector-card reveal">
+      <div class="loc-left">
+        <span class="loc-icon">📍</span>
+        <span class="loc-label">Current Location:</span>
+        <div class="loc-dropdown-wrap">
+          <select class="loc-select" id="locationSelect" onchange="changeLocation(this.value)">
+            <option value="raipur">Raipur</option>
+            <option value="bhilai">Bhilai</option>
+            <option value="korba">Korba</option>
+            <option value="bilaspur">Bilaspur</option>
+            <option value="raigarh">Raigarh</option>
+            <option value="durg">Durg</option>
+          </select>
+          <span class="loc-arrow">▾</span>
+        </div>
+      </div>
+      <div class="loc-right">
+        <span class="loc-status-dot"></span>
+        <span class="loc-status-text">Live Data Active</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+
+      <!-- BOX 1: Heatmap (wider) -->
+      <div class="dash-card heatmap-card reveal">
+        <div class="card-header">
+          <span class="card-title">📍 Geospatial Pollution Heatmap</span>
+          <span class="card-badge live">● LIVE</span>
+        </div>
+        <div id="map"></div>
+      </div>
+
+      <!-- BOX 2: 4 Metric Cards -->
+      <div class="dash-card metrics-card reveal">
+        <div class="card-header">
+          <span class="card-title">📊 Key Metrics</span>
+        </div>
+        <div class="metrics-grid">
+
+          <!-- AQI Card -->
+          <div class="metric-box" data-hover-text="AQI — 142
+NO₂ — 38 ppm
+SO₂ — 22 ppm
+O₃ — 61 ppm">
+            <div class="metric-inner">
+              <div class="metric-icon">🌬️</div>
+              <div class="metric-label">Air Quality</div>
+              <div class="metric-value">AQI 142</div>
+              <div class="metric-status warn">Moderate</div>
+            </div>
+            <div class="metric-hover-overlay">
+              <div class="hover-content">
+                <div class="hover-row"><span>AQI</span><span>142</span></div>
+                <div class="hover-row"><span>NO₂</span><span>38 ppm</span></div>
+                <div class="hover-row"><span>SO₂</span><span>22 ppm</span></div>
+                <div class="hover-row"><span>O₃</span><span>61 ppm</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Water Card -->
+          <div class="metric-box" data-hover-text="water">
+            <div class="metric-inner">
+              <div class="metric-icon">💧</div>
+              <div class="metric-label">Water Quality</div>
+              <div class="metric-value">pH 7.1</div>
+              <div class="metric-status good">Good</div>
+            </div>
+            <div class="metric-hover-overlay">
+              <div class="hover-content">
+                <div class="hover-section">Water Quality</div>
+                <div class="hover-row"><span>pH</span><span>7.1</span></div>
+                <div class="hover-row"><span>Petroleum</span><span>0.4 mg/l</span></div>
+                <div class="hover-row"><span>Nitrate</span><span>12 mg/l</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Noise Card -->
+          <div class="metric-box" data-hover-text="noise">
+            <div class="metric-inner">
+              <div class="metric-icon">🔊</div>
+              <div class="metric-label">Noise Pollution</div>
+              <div class="metric-value">48 dB</div>
+              <div class="metric-status good">Normal</div>
+            </div>
+            <div class="metric-hover-overlay">
+              <div class="hover-content">
+                <div class="hover-section">Noise Pollution</div>
+                <div class="hover-row"><span>Day (avg)</span><span>48 dB</span></div>
+                <div class="hover-row"><span>Night (avg)</span><span>32 dB</span></div>
+                <div class="hover-row"><span>Peak</span><span>67 dB</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weather Card -->
+          <div class="metric-box" data-hover-text="weather">
+            <div class="metric-inner">
+              <div class="metric-icon">☀️</div>
+              <div class="metric-label">Weather</div>
+              <div class="metric-value">22°C</div>
+              <div class="metric-status good">Sunny</div>
+            </div>
+            <div class="metric-hover-overlay">
+              <div class="hover-content">
+                <div class="hover-section">Weather</div>
+                <div class="hover-row"><span>Temp</span><span>22°C</span></div>
+                <div class="hover-row"><span>Humidity</span><span>54%</span></div>
+                <div class="hover-row"><span>Wind</span><span>12 km/h</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- BOX 3: Charts -->
+      <div class="dash-card charts-card reveal">
+        <div class="card-header">
+          <span class="card-title">📈 Prediction & Trends</span>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-wrap">
+            <div class="chart-label">AQI — 24 Hour Forecast</div>
+            <canvas id="aqiChart"></canvas>
+          </div>
+          <div class="chart-wrap">
+            <div class="chart-label">Noise Pollution — Monthly (4 Weeks)</div>
+            <canvas id="noiseChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- QUICK LINKS + FAQ + COMPLAINT -->
+  <section class="bottom-section" id="faqs">
+    <div class="bottom-grid">
+
+      <!-- Quick Links -->
+      <div class="bottom-card reveal">
+        <div class="bottom-card-title">Quick Links</div>
+        <ul class="quick-links">
+          <li><a href="#home" class="qlink">🏠 Home</a></li>
+          <li><a href="#about" class="qlink">ℹ️ About</a></li>
+          <li><a href="#faqs" class="qlink">❓ FAQs</a></li>
+          <li><a href="#complaint" class="qlink">📝 Complaint Box</a></li>
+        </ul>
+      </div>
+
+      <!-- FAQs -->
+      <div class="bottom-card reveal">
+        <div class="bottom-card-title">FAQs</div>
+        <div class="faq-list">
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">What is AQI? <span>+</span></div>
+            <div class="faq-a">Air Quality Index measures air pollution levels. Higher values mean worse air quality.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">Who can access PrithviNet? <span>+</span></div>
+            <div class="faq-a">Government officers, monitoring teams, industries, and citizens can all access role-specific portals.</div>
+          </div>
+          <div class="faq-item">
+            <div class="faq-q" onclick="toggleFaq(this)">How often is data updated? <span>+</span></div>
+            <div class="faq-a">Air & noise data updates every 15 minutes. Water quality data is updated hourly.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Complaint Box -->
+    <div class="complaint-section reveal" id="complaint">
+      <div class="complaint-card">
+        <div class="bottom-card-title">📬 Complaint Box</div>
+        <div class="complaint-inner">
+          <textarea class="complaint-textarea" placeholder="Write your complaint or feedback here..."></textarea>
+          <button class="complaint-submit">Submit</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+ 
+
+  <!-- FOOTER -->
+  <footer class="footer" id="contact">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <span class="logo-text">PrithviNet</span>
+        <p>Smart Environmental Monitoring Platform</p>
+      </div>
+      <div class="footer-links">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#faqs">FAQs</a>
+        <a href="#complaint">Complaint</a>
+      </div>
+      <p class="footer-copy">© 2026 PrithviNet. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .leaflet-popup-content-wrapper {
+      background: #fff !important;
+      border: 1px solid rgba(13,110,74,0.3) !important;
+      border-radius: 10px !important;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15) !important;
+      padding: 0 !important;
+    }
+    .leaflet-popup-tip { background: #fff !important; }
+    .leaflet-popup-content { margin: 0 !important; }
+    .leaflet-container { background: #e8f5f0 !important; }
+  </style>
+  <script src="script.js"></script>
+</body>
+</html>

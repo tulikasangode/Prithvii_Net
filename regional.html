@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PrithviNet – Regional Office Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-page: #e8f5f0;
+      --bg-card: rgba(255,255,255,0.88);
+      --bg-nav: rgba(15,70,45,0.97);
+      --green-primary: #0d6e4a;
+      --green-mid: #16a34a;
+      --green-accent: #1db87a;
+      --green-light: #d1fae5;
+      --teal-light: #e0f7ef;
+      --teal-mid: #b2e8d5;
+      --text-dark: #0f2d1e;
+      --text-body: #1e4535;
+      --text-muted: #3a6b54;
+      --text-dim: #5a8a72;
+      --border: rgba(13,110,74,0.18);
+      --border-bright: rgba(13,110,74,0.38);
+      --shadow: 0 4px 20px rgba(13,110,74,0.10), 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-hover: 0 12px 36px rgba(13,110,74,0.16);
+      --font-size-base: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: var(--font-size-base); }
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: var(--bg-page);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--teal-light); }
+    ::-webkit-scrollbar-thumb { background: var(--green-mid); border-radius: 3px; }
+
+    /* NAVBAR */
+    .portal-nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem; height: 62px;
+      background: var(--bg-nav);
+      border-bottom: 2px solid rgba(29,184,122,0.3);
+      box-shadow: 0 4px 16px rgba(6,78,51,0.25);
+    }
+
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+
+    .logo-svg { animation: rotateSlow 12s linear infinite; }
+    @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .logo-text { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: #fff; letter-spacing: 2px; }
+
+    .portal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 600; color: #d1fae5;
+      letter-spacing: 1px;
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .lang-sel {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; font-size: 0.78rem; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+    }
+
+    .font-btn {
+      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 4px 8px; border-radius: 6px; cursor: pointer;
+      font-size: 0.78rem; font-weight: 600; transition: all 0.2s;
+    }
+    .font-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .user-badge {
+      font-size: 0.8rem; color: #d1fae5;
+      background: rgba(29,184,122,0.18); border: 1px solid rgba(29,184,122,0.3);
+      padding: 4px 12px; border-radius: 20px;
+    }
+
+    .logout-btn {
+      text-decoration: none; color: rgba(255,255,255,0.8); font-size: 0.85rem;
+      padding: 6px 14px; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; transition: all 0.25s;
+    }
+    .logout-btn:hover { color: #fff; background: rgba(255,255,255,0.12); }
+
+    /* MAIN */
+    .main { display: flex; height: calc(100vh - 62px); overflow: hidden; }
+
+    /* LEFT PANEL */
+    .left-panel {
+      width: 220px; min-width: 220px;
+      background: rgba(255,255,255,0.85);
+      border-right: 1px solid var(--border);
+      padding: 1.4rem 1rem;
+      display: flex; flex-direction: column; gap: 1.2rem;
+      overflow-y: auto;
+      backdrop-filter: blur(10px);
+    }
+
+    .panel-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted);
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+
+    .search-box {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--teal-light); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px;
+    }
+
+    .search-box input {
+      background: none; border: none; outline: none;
+      font-family: 'Exo 2', sans-serif; font-size: 0.85rem; color: var(--text-dark);
+      width: 100%;
+    }
+
+    .search-box input::placeholder { color: var(--text-dim); }
+
+    .region-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+
+    .region-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 8px;
+      font-size: 0.9rem; color: var(--text-body); font-weight: 500;
+      cursor: pointer; transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .region-item:hover { background: var(--teal-light); border-color: var(--border); }
+    .region-item.active { background: var(--green-light); border-color: var(--border-bright); color: var(--green-primary); font-weight: 600; }
+
+    .region-icon { font-size: 1rem; }
+
+    /* WEATHER WIDGET */
+    .weather-widget {
+      background: var(--teal-light); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem; text-align: center; margin-top: auto;
+    }
+
+    .weather-title { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+    .weather-temp { font-family: 'Rajdhani', sans-serif; font-size: 2rem; font-weight: 700; color: var(--text-dark); }
+    .weather-sub { font-size: 0.8rem; color: var(--text-dim); }
+    .weather-icon { font-size: 2rem; margin: 4px 0; display: block; }
+
+    /* CENTER CONTENT */
+    .center-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      min-width: 0;
+    }
+
+    /* CHART CARD */
+    .chart-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .chart-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-2px); }
+
+    .chart-card-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 700; color: var(--green-primary);
+      letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .chart-card-sub { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 1.2rem; }
+
+    /* RIGHT PANEL */
+    .right-panel {
+      width: 420px; min-width: 420px;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      background: rgba(224,247,239,0.5);
+      border-left: 1px solid var(--border);
+    }
+
+    /* STATION DATA CARD */
+    .station-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .station-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem; font-weight: 700; color: var(--text-dark);
+      letter-spacing: 0.5px; text-transform: uppercase;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1.5px solid var(--teal-mid);
+    }
+
+    .station-section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .station-section:last-child { margin-bottom: 0; }
+
+    .station-section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--teal-light);
+      padding: 8px 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.82rem; font-weight: 700; color: var(--green-primary);
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .station-section-header span { font-size: 0.75rem; color: var(--text-muted); font-family: 'Exo 2', sans-serif; font-weight: 500; }
+
+    .station-table { width: 100%; border-collapse: collapse; }
+    .station-table td {
+      padding: 6px 12px; font-size: 0.84rem; color: var(--text-body);
+      border-bottom: 1px solid rgba(13,110,74,0.06);
+    }
+    .station-table tr:last-child td { border-bottom: none; }
+    .station-table td:first-child { font-weight: 600; color: var(--text-muted); }
+    .station-table td:nth-child(2),
+    .station-table td:nth-child(3) { color: var(--text-dark); font-weight: 600; text-align: center; }
+
+    .mini-chart-cell { width: 100px; padding: 4px 8px !important; }
+
+    /* COMPLIANCE TABLE */
+    .compliance-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .compliance-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.95rem; font-weight: 700; color: var(--text-dark);
+      letter-spacing: 0.5px; text-transform: uppercase;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1.5px solid var(--teal-mid);
+    }
+
+    .comp-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+
+    .comp-table th {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted);
+      padding: 7px 10px; text-align: left;
+      border-bottom: 1.5px solid var(--teal-mid);
+      background: var(--teal-light);
+    }
+
+    .comp-table td {
+      padding: 8px 10px; color: var(--text-body);
+      border-bottom: 1px solid rgba(13,110,74,0.07);
+      transition: background 0.2s;
+    }
+
+    .comp-table tr:hover td { background: var(--teal-light); }
+
+    .approve-btn {
+      background: #d1fae5; color: #065f46;
+      border: 1px solid #6ee7b7;
+      padding: 3px 12px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .approve-btn:hover { background: #a7f3d0; }
+
+    .pending-btn {
+      background: #fef9c3; color: #92400e;
+      border: 1px solid #fde047;
+      padding: 3px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+
+    .campaign-btn {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, #0d6e4a, #16a34a);
+      border: none; color: #fff;
+      padding: 11px;
+      border-radius: 10px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem; font-weight: 700; letter-spacing: 1.5px;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 4px 14px rgba(13,110,74,0.28);
+      text-align: center;
+      margin-top: 0.8rem;
+    }
+    .campaign-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(13,110,74,0.4); }
+
+    /* FOOTER */
+    .regional-footer {
+      text-align: center;
+      padding: 10px;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.5);
+    }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="portal-nav">
+    <div class="nav-logo">
+      <svg class="logo-svg" viewBox="0 0 40 40" fill="none" width="32" height="32">
+        <circle cx="20" cy="20" r="18" stroke="#1db87a" stroke-width="1.5"/>
+        <path d="M8 20 Q14 10 20 20 Q26 30 32 20" stroke="#1db87a" stroke-width="1.5" fill="none"/>
+        <circle cx="20" cy="20" r="3" fill="#1db87a"/>
+      </svg>
+      <span class="logo-text">PrithviNet</span>
+      <span style="color:rgba(255,255,255,0.4);margin:0 4px">|</span>
+      <span class="portal-title">Regional Office Portal </span>
+    </div>
+    <div class="nav-actions">
+      <select class="lang-sel"><option>EN</option><option>HI</option></select>
+      <button class="font-btn" onclick="changeFontSize(1)">A+</button>
+      <button class="font-btn" onclick="changeFontSize(-1)">A−</button>
+      <span class="user-badge">🏛️ Officer: Regional Office-01</span>
+      <a href="index.html" class="logout-btn">← Logout</a>
+    </div>
+  </nav>
+
+  <!-- MAIN LAYOUT -->
+  <div class="main">
+
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+      <div class="panel-title">Regional Data Explorer & List</div>
+
+      <div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;color:var(--text-dark);margin-bottom:10px">Indore Sub-Region List</div>
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5a8a72" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search" oninput="filterRegions(this.value)"/>
+        </div>
+      </div>
+
+      <ul class="region-list" id="regionList">
+        <li class="region-item active" onclick="selectRegion(this, 'Vijay Nagar')">
+          <span class="region-icon">🏙️</span> Raipur
+        </li>
+        <li class="region-item" onclick="selectRegion(this, 'M.G. Road')">
+          <span class="region-icon">🛣️</span> Bhilai
+        </li>
+        <li class="region-item" onclick="selectRegion(this, 'Bagattiani')">
+          <span class="region-icon">🏘️</span> Korba
+        </li>
+        <li class="region-item" onclick="selectRegion(this, 'Bhawarkuan')">
+          <span class="region-icon">🏭</span> Bilaspur
+        </li>
+        <li class="region-item" onclick="selectRegion(this, 'Airport Area')">
+          <span class="region-icon">✈️</span> Raigarh
+        </li>
+        <li class="region-item" onclick="selectRegion(this, 'Dewas Naka')">
+          <span class="region-icon">🏗️</span> Durg
+        </li>
+      </ul>
+
+      <div class="weather-widget">
+        <div class="weather-title">Weather</div>
+        <span class="weather-icon">☀️</span>
+        <div class="weather-temp">22°C</div>
+        <div class="weather-sub">Sunny — Indore</div>
+      </div>
+    </aside>
+
+    <!-- CENTER: CHART -->
+    <div class="center-content">
+      <div class="chart-card reveal">
+        <div class="chart-card-title">Indore Region Weekly Air Pollution Prediction Model</div>
+        <div class="chart-card-sub">Advanced Weekly Prediction for the next 7 Days</div>
+        <canvas id="weeklyChart" height="120"></canvas>
+        <button class="campaign-btn" onclick="alert('Regional Campaign raised!')">🚀 Raise Regional Campaign</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+
+      <!-- Station Data -->
+      <div class="station-card reveal">
+        <div class="station-title">📡 Weekly Air Monitoring Station Data</div>
+
+        <div class="station-section">
+          <div class="station-section-header">
+            Station ID: IND-01 Vijay Nagar
+            <span>Average</span>
+          </div>
+          <table class="station-table">
+            <tr>
+              <td>AQI</td><td>42</td><td>120</td><td>120</td>
+              <td class="mini-chart-cell"><canvas id="miniChart1" height="40"></canvas></td>
+            </tr>
+            <tr>
+              <td>PM2.5</td><td>60</td><td>20.5</td><td>20.5</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>NO₂</td><td>42</td><td>10.0</td><td>75</td>
+              <td></td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="station-section">
+          <div class="station-section-header">
+            IND-02: M.G. Road
+            <span>Average</span>
+          </div>
+          <table class="station-table">
+            <tr>
+              <td>AQI</td><td>42</td><td>120</td><td>120</td>
+              <td class="mini-chart-cell"><canvas id="miniChart2" height="40"></canvas></td>
+            </tr>
+            <tr>
+              <td>PM2.5</td><td>50</td><td>18.5</td><td>26.5</td>
+              <td></td>
+            </tr>
+            <tr>
+              <td>NO₂</td><td>30</td><td>78</td><td>35</td>
+              <td></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+
+      <!-- Compliance Table -->
+      <div class="compliance-card reveal">
+        <div class="compliance-title">🏭 Weekly Industry Compliance Submissions</div>
+
+        <!-- Industry Filter -->
+        <div style="margin-bottom:0.8rem;display:flex;align-items:center;gap:8px;">
+          <label style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">Filter by Industry:</label>
+          <select id="industryFilter" onchange="filterByIndustry(this.value)" style="background:var(--teal-light);border:1.5px solid var(--border);color:var(--green-primary);font-family:'Exo 2',sans-serif;font-size:0.85rem;font-weight:600;padding:5px 10px;border-radius:8px;outline:none;cursor:pointer;">
+            <option value="all">All Industries</option>
+            <option value="A">Industry A – Textiles</option>
+            <option value="B">Industry B – Pharma</option>
+            <option value="C">Industry C – Metal Works</option>
+            <option value="D">Industry D – Green Mfg</option>
+            <option value="E">Industry E – Business</option>
+            <option value="F">Industry F – Business</option>
+          </select>
+        </div>
+
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Industry Name</th>
+              <th>Emission Type</th>
+              <th>Last Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="complianceBody">
+            <tr data-ind="A"><td>Industry A – Textiles</td><td>Emissions</td><td>11/11/2025</td><td><button class="approve-btn">✔ Approve</button></td></tr>
+            <tr data-ind="B"><td>Industry B – Pharma</td><td>Pharma</td><td>24/11/2025</td><td><span class="pending-btn">⏳ Pending</span></td></tr>
+            <tr data-ind="C"><td>Industry C – Metal Works</td><td>Industry</td><td>04/11/2025</td><td><button class="approve-btn">✔ Approve</button></td></tr>
+            <tr data-ind="D"><td>Industry D – Green Mfg</td><td>Emissions</td><td>04/11/2025</td><td><button class="approve-btn">✔ Approve</button></td></tr>
+            <tr data-ind="E"><td>Industry E – Business</td><td>Pharma</td><td>11/11/2025</td><td><button class="approve-btn">✔ Approve</button></td></tr>
+            <tr data-ind="F"><td>Industry F – Business</td><td>Pharma</td><td>12/11/2025</td><td><button class="approve-btn">✔ Approve</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="text-align:center;font-size:0.72rem;color:var(--text-dim);padding:8px 0">
+        Unified Alignment & Compliance Command
+      </div>
+    </aside>
+  </div>
+
+  <div class="regional-footer">© 2026 PrithviNet. All Rights Reserved.</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Font size
+    let baseFontSize = 16;
+    function changeFontSize(d) {
+      baseFontSize = Math.min(20, Math.max(13, baseFontSize + d));
+      document.documentElement.style.setProperty('--font-size-base', baseFontSize + 'px');
+    }
+
+    // Reveal
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 100);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+    function filterByIndustry(val) {
+      document.querySelectorAll('#complianceBody tr').forEach(row => {
+        row.style.display = (val === 'all' || row.dataset.ind === val) ? '' : 'none';
+      });
+    }
+
+    // Region select
+    function selectRegion(el, name) {
+      document.querySelectorAll('.region-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function filterRegions(val) {
+      document.querySelectorAll('.region-item').forEach(item => {
+        item.style.display = item.textContent.toLowerCase().includes(val.toLowerCase()) ? '' : 'none';
+      });
+    }
+
+    // Weekly Chart
+    window.addEventListener('load', () => {
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const aqiData = [19, 132, 128, 103, 183, 126, 247];
+      const pm25Data = [18, 35, 25, 29, 16, 12, 30];
+      const no2Data = [5, 6, 7, 5, 8, 6, 9];
+      const upperBound = aqiData.map(v => v + 22);
+      const lowerBound = aqiData.map(v => v - 14);
+
+      new Chart(document.getElementById('weeklyChart').getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: days,
+          datasets: [
+            {
+              label: 'Predicted AQI',
+              data: aqiData,
+              borderColor: '#0d6e4a',
+              backgroundColor: 'rgba(13,110,74,0.07)',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#0d6e4a',
+              pointBorderColor: '#fff',
+              tension: 0.4, fill: true,
+              datalabels: { display: true }
+            },
+            {
+              label: 'Key Pollutants',
+              data: pm25Data,
+              borderColor: '#ca8a04',
+              borderWidth: 2,
+              pointRadius: 4,
+              pointBackgroundColor: '#ca8a04',
+              tension: 0.4, fill: false
+            },
+            {
+              label: 'NO₂ Level',
+              data: no2Data,
+              borderColor: '#dc2626',
+              borderWidth: 1.5,
+              pointRadius: 3,
+              pointBackgroundColor: '#dc2626',
+              tension: 0.4, fill: false
+            },
+            {
+              label: 'Confidence Interval',
+              data: upperBound,
+              borderColor: 'rgba(13,110,74,0.2)',
+              borderWidth: 1, borderDash: [4,4],
+              pointRadius: 0, tension: 0.4, fill: false
+            },
+            {
+              data: lowerBound,
+              borderColor: 'rgba(13,110,74,0.2)',
+              borderWidth: 1, borderDash: [4,4],
+              pointRadius: 0, tension: 0.4,
+              fill: '-1', backgroundColor: 'rgba(13,110,74,0.04)',
+              label: ''
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: { color: '#3a6b54', font: { size: 11 }, boxWidth: 14 }
+            },
+            tooltip: {
+              backgroundColor: '#fff', titleColor: '#0d6e4a',
+              bodyColor: '#3a6b54', borderColor: 'rgba(13,110,74,0.25)', borderWidth: 1
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(13,110,74,0.07)' }, ticks: { color: '#5a8a72' } },
+            y: {
+              position: 'left', grid: { color: 'rgba(13,110,74,0.07)' },
+              ticks: { color: '#5a8a72' }, title: { display: true, text: 'Forecasted AQI', color: '#5a8a72', font: { size: 10 } }
+            }
+          }
+        }
+      });
+
+      // Mini charts
+      function miniChart(id, data) {
+        new Chart(document.getElementById(id).getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: ['D1','D2','D3','D4','D5'],
+            datasets: [{ data, borderColor: '#0d6e4a', borderWidth: 1.5, pointRadius: 2, pointBackgroundColor: '#0d6e4a', tension: 0.4, fill: false }]
+          },
+          options: {
+            responsive: false, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+            scales: {
+              x: { display: false },
+              y: { display: false }
+            },
+            animation: { duration: 800 }
+          }
+        });
+      }
+
+      miniChart('miniChart1', [42, 85, 120, 95, 120]);
+      miniChart('miniChart2', [38, 75, 110, 100, 120]);
+    });
+  </script>
+</body>
+</html>
